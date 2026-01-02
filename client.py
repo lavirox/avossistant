@@ -2,6 +2,7 @@ import asyncio
 from contextlib import AsyncExitStack
 from pathlib import Path
 import sys
+import logging
 
 from ollama import AsyncClient
 from dotenv import load_dotenv
@@ -20,6 +21,7 @@ class MCPClient:
         self.session: ClientSession | None = None
         self.exit_stack = AsyncExitStack()
         self.ollama = AsyncClient(host="http://localhost:11434")
+        self.ollama_tools = None
 
     async def connect_to_server(self, server_script_path: str):
         """Connect to an MCP server
@@ -48,10 +50,22 @@ class MCPClient:
 
         await self.session.initialize()
 
-        # List available tools
+        # List available tools and cache them for reduced latency
         response = await self.session.list_tools()
-        tools = response.tools
-        print("\nConnected to server with tools:", [tool.name for tool in tools])
+
+        self.ollama_tools = [
+            {
+                "type": "function",
+                "function": {
+                    "name": t.name,
+                    "description": t.description or "",
+                    "parameters": t.inputSchema,
+                },
+            }
+            for t in response.tools
+        ]
+        print("\nConnected to server with tools:", [t["function"]["name"] for t in self.ollama_tools])
+
 
     async def process_query(self, query: str) -> str:
         """Process a query using a local Ollama model and available MCP tools."""
@@ -62,18 +76,9 @@ class MCPClient:
         messages: list[dict] = [{"role": "user", "content": query}]
 
         # Fetch MCP tools and convert to Ollama "function" tool schema
-        resp = await self.session.list_tools()
-        tools = [
-            {
-                "type": "function",
-                "function": {
-                    "name": t.name,
-                    "description": t.description or "",
-                    "parameters": t.inputSchema,  # MCP already provides JSON Schema
-                },
-            }
-            for t in resp.tools
-        ]
+        # -> fetching from the cached tools for reduced latency
+        tools = self.ollama_tools or []
+
 
         final_text_parts: list[str] = []
 
@@ -91,15 +96,13 @@ class MCPClient:
             content_text = msg.get("content") or ""
             tool_calls = msg.get("tool_calls") or []
 
-            # Collect any assistant text
             if content_text.strip():
                 final_text_parts.append(content_text)
 
-            # If no tool calls, we're done
             if not tool_calls:
                 break
 
-            # Important: record the assistant message that requested the tool calls
+            # Record the assistant message that requested the tool calls
             messages.append(
                 {
                     "role": "assistant",
