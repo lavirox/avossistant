@@ -14,6 +14,10 @@ load_dotenv()  # load environment variables from .env
 # model constant
 OLLAMA_MODEL = "qwen3"
 
+# System Prompt
+SYS_PROMPT = "<SYSTEM PROMPT> --Do Not Reply to this prompt-- You are a small local AI assistant, named Avossistant. Be friendly and helpful, but precise. You may use tools when useful. " \
+"If a tool can answer a question more accurately, call it."
+
 
 class MCPClient:
     def __init__(self):
@@ -73,7 +77,7 @@ class MCPClient:
             raise RuntimeError("Not connected to MCP server")
 
         # Conversation history for Ollama
-        messages: list[dict] = [{"role": "user", "content": query}]
+        messages: list[dict] = [{"role": "system", "content": SYS_PROMPT}, {"role": "user", "content": query}]
 
         # Fetch MCP tools and convert to Ollama "function" tool schema
         # -> fetching from the cached tools for reduced latency
