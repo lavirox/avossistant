@@ -2,7 +2,6 @@ import asyncio
 from contextlib import AsyncExitStack
 from pathlib import Path
 import sys
-import logging
 
 from ollama import AsyncClient
 from dotenv import load_dotenv
@@ -18,7 +17,7 @@ OLLAMA_MODEL = "qwen3"
 SYS_PROMPT = "<SYSTEM PROMPT> --Do Not Reply to this prompt-- You are a small local AI assistant, named Avossistant. Be friendly and helpful, but precise. You may use tools when useful. " \
 "If a tool can answer a question more accurately, call it."
 
-# Cosmetic ASCII banner
+# Cosmetic ASCII banner and Avo
 BANNER = """
   /$$$$$$                                         /$$             /$$                           /$$    
  /$$__  $$                                       |__/            | $$                          | $$    
