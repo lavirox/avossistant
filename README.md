@@ -20,4 +20,5 @@ A local AI assistant built on top of Ollama, enabled via MCP
 - run `ollama pull qwen3` -> Will take up to 1hr
 
 6. Run the CLI
-- `uv run python main.py server.py`, and type ping to test the tool, or `quit` to end the chat
+- cd into src, then run `uv run python main.py server.py`
+- type ping to test the tool, or `quit` to end the chat
