@@ -19,6 +19,17 @@ SYS_PROMPT = "<SYSTEM PROMPT> --Do Not Reply to this prompt-- You are a small lo
 "If a tool can answer a question more accurately, call it."
 
 
+banner = """
+  /$$$$$$                                         /$$             /$$                           /$$    
+ /$$__  $$                                       |__/            | $$                          | $$    
+| $$  | $$ /$$    /$$ /$$$$$$   /$$$$$$$ /$$$$$$$ /$$  /$$$$$$$ /$$$$$$    /$$$$$$  /$$$$$$$  /$$$$$$  
+| $$$$$$$$|  $$  /$$//$$__  $$ /$$_____//$$_____/| $$ /$$_____/|_  $$_/   |____  $$| $$__  $$|_  $$_/  
+| $$__  $$ \  $$/$$/| $$  \ $$|  $$$$$$|  $$$$$$ | $$|  $$$$$$   | $$      /$$$$$$$| $$  \ $$  | $$    
+| $$  | $$  \  $$$/ | $$  | $$ \____  $$\____  $$| $$ \____  $$  | $$ /$$ /$$__  $$| $$  | $$  | $$ /$$
+| $$  | $$   \  $/  |  $$$$$$/ /$$$$$$$//$$$$$$$/| $$ /$$$$$$$/  |  $$$$/|  $$$$$$$| $$  | $$  |  $$$$/
+|__/  |__/    \_/    \______/ |_______/|_______/ |__/|_______/    \___/   \_______/|__/  |__/   \___/  
+"""
+
 class MCPClient:
     def __init__(self):
         # Initialize session and client objects
@@ -142,12 +153,14 @@ class MCPClient:
 
     async def chat_loop(self):
         """Run an interactive chat loop"""
-        print("\nMCP Client Started!")
-        print("Type your queries or 'quit' to exit.")
+        print(f"\n{banner}")
+        print("_______________________________________________________________________________________________________________")
+        print("\nAvossistant Personal Assistant Initialized!")
+        print("Type a message, question, or invoke a tool! Type 'quit' or 'q' to exit.")
 
         while True:
             try:
-                query = input("\nQuery: ").strip()
+                query = input(">").strip()
 
                 if query.lower() in {"exit", "quit", "q", "end"}:
                     print("Exiting…")
