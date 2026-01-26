@@ -1,5 +1,6 @@
 from mcp.server.fastmcp import FastMCP
 import task_store
+import gmail_store
 
 mcp = FastMCP("stub-server")
 
@@ -12,8 +13,7 @@ def ping() -> str:
     return "pong"
 
 
-
-#TASK MANAGEMENT
+# ============ TASK MANAGEMENT ============
 
 @mcp.tool()
 def create_task(title: str, description: str = None, due_date: str = None) -> dict:
@@ -55,6 +55,75 @@ def delete_task(task_id: int) -> dict:
         task_id: The ID of the task to delete
     """
     return task_store.delete_task(task_id)
+
+# THE GMAIL TOOLS
+
+@mcp.tool()
+def list_emails(max_results: int = 10) -> list:
+    """List recent emails from inbox. Use this when the user wants to check their email or see recent messages.
+    
+    Args:
+        max_results: Number of emails to return (default 10)
+    """
+    return gmail_store.list_emails(max_results)
+
+
+@mcp.tool()
+def read_email(email_id: str) -> dict:
+    """Read the full content of a specific email. Use this when the user wants to read a particular email.
+    
+    Args:
+        email_id: The ID of the email to read (get this from list_emails)
+    """
+    return gmail_store.read_email(email_id)
+
+
+@mcp.tool()
+def send_email(to: str, subject: str, body: str) -> dict:
+    """Send an email. Use this when the user explicitly wants to send an email.
+    IMPORTANT: Always confirm with the user before sending.
+    
+    Args:
+        to: Recipient email address
+        subject: Email subject line
+        body: Email body text
+    """
+    return gmail_store.send_email(to, subject, body)
+
+
+# ============ GMAIL TOOLS ============
+
+@mcp.tool()
+def list_emails(max_results: int = 10) -> list:
+    """List recent emails from inbox. Use this when the user wants to check their email or see recent messages.
+    
+    Args:
+        max_results: Number of emails to return (default 10)
+    """
+    return gmail_store.list_emails(max_results)
+
+
+@mcp.tool()
+def read_email(email_id: str) -> dict:
+    """Read the full content of a specific email. Use this when the user wants to read a particular email.
+    
+    Args:
+        email_id: The ID of the email to read (get this from list_emails)
+    """
+    return gmail_store.read_email(email_id)
+
+
+@mcp.tool()
+def send_email(to: str, subject: str, body: str) -> dict:
+    """Send an email. Use this when the user explicitly wants to send an email.
+    IMPORTANT: Always confirm with the user before sending.
+    
+    Args:
+        to: Recipient email address
+        subject: Email subject line
+        body: Email body text
+    """
+    return gmail_store.send_email(to, subject, body)
 
 
 if __name__ == "__main__":
