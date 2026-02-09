@@ -8,14 +8,16 @@ from dotenv import load_dotenv
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
+from datetime import date
+
 load_dotenv()  # load environment variables from .env
 
 # model constant
 OLLAMA_MODEL = "qwen3"
 
 # System Prompt
-SYS_PROMPT = "<SYSTEM PROMPT> --Do Not Reply to this prompt-- You are a small local AI assistant, named Avossistant. Be friendly and helpful, but precise. You may use tools when useful. " \
-"If a tool can answer a question more accurately, call it."
+SYS_PROMPT = f"<SYSTEM PROMPT> --Do Not Reply to this prompt-- You are a small local AI assistant, named Avossistant. Be friendly and helpful, but precise. You may use tools when useful. " \
+f"If a tool can answer a question more accurately, call it. Today's date is {date.today().isoformat()}."
 
 # Cosmetic ASCII banner and Avo
 BANNER = """
