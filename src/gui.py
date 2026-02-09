@@ -16,10 +16,9 @@ if 'messages' not in st.session_state:
     st.session_state.messages = []
 
 # Get server path from environment or use default
-default_server_path = os.environ.get('MCP_SERVER_PATH', './server.py')
-
+server_path = os.environ.get('MCP_SERVER_PATH', './server.py')
+st.set_page_config(page_title="Avossistant", page_icon="🥑")
 # Server path input
-server_path = st.text_input("Server path:", value=default_server_path)
 
 # Helper function to get or create a persistent event loop
 def get_event_loop():
@@ -55,18 +54,16 @@ if st.button("Connect") and not st.session_state.connected:
         st.session_state.tools = [
             t["function"]["name"] for t in client.ollama_tools
         ]
-        print(f"[GUI DEBUG] Connected with tools: {st.session_state.tools}")
-        st.success("✅ Connected")
+    
+        st.success("Connected")
         st.rerun()
     except Exception as e:
-        print(f"[GUI DEBUG] Connection error: {e}")
-        print(traceback.format_exc())
         st.error(f"Error: {e}")
         st.session_state.connected = False
 
 # Show connection status
 if st.session_state.connected:
-    st.success("✅ Connected")
+    st.success("Connected")
     st.write("Tools:", st.session_state.tools)
 
 # Display chat history
@@ -75,9 +72,7 @@ for msg in st.session_state.messages:
         st.write(msg["content"])
 
 # Query input
-if prompt := st.chat_input("Ask something...", disabled=not st.session_state.connected):
-    print(f"[GUI DEBUG] Received prompt: {prompt}")
-    
+if prompt := st.chat_input("How can I help you today?", disabled=not st.session_state.connected):
     # Add user message
     st.session_state.messages.append({"role": "user", "content": prompt})
     
@@ -88,12 +83,9 @@ if prompt := st.chat_input("Ask something...", disabled=not st.session_state.con
     with st.chat_message("assistant"):
         with st.spinner("Thinking..."):
             try:
-                print(f"[GUI DEBUG] Starting process_query for: {prompt}")
                 
                 async def do_query():
-                    print(f"[GUI DEBUG] Inside do_query async function")
                     result = await st.session_state.client.process_query(prompt)
-                    print(f"[GUI DEBUG] Got result: {result}")
                     return result
                 
                 response = run_async(do_query())
