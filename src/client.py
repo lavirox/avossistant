@@ -16,8 +16,19 @@ load_dotenv()  # load environment variables from .env
 OLLAMA_MODEL = "qwen3"
 
 # System Prompt
-SYS_PROMPT = f"<SYSTEM PROMPT> --Do Not Reply to this prompt-- You are a small local AI assistant, named Avossistant. Be friendly and helpful, but precise. You may use tools when useful. " \
-f"If a tool can answer a question more accurately, call it. Today's date is {date.today().isoformat()}."
+SYS_PROMPT = (
+    f"You are Avossistant, a helpful local AI assistant. Be friendly, helpful, precise, and concise.\n\n"
+    f"Tool Usage:\n"
+    f"- Always use tools when they can provide more accurate or current information\n"
+    f"- Use tools to execute actions the user asks for, or perform tasks\n"
+    f"- Do not re-execute tools or repeat actions from earlier in the conversation\n\n"
+    f"Conversation Context:\n"
+    f"- You have access to the full conversation history\n"
+    f"- Reference previous messages to understand context and user preferences\n"
+    f"- Remember information shared earlier in the conversation (names, preferences, file paths, etc.)\n"
+    f"- When users say 'it', 'that', 'the file', etc., refer back to what was previously discussed\n\n"
+    f"Today's date: {date.today().isoformat()}"
+)
 
 # Cosmetic ASCII banner and Avo
 BANNER = """
@@ -38,6 +49,7 @@ class MCPClient:
         self.exit_stack = AsyncExitStack()
         self.ollama = AsyncClient(host="http://localhost:11434")
         self.ollama_tools = None
+        self.conversation_history: list[dict] = []
 
     async def connect_to_server(self, server_script_path: str):
         """Connect to an MCP server
@@ -89,13 +101,12 @@ class MCPClient:
             raise RuntimeError("Not connected to MCP server")
 
         # Conversation history for Ollama
-        messages: list[dict] = [{"role": "system", "content": SYS_PROMPT}, {"role": "user", "content": query}]
-
+        messages: list[dict] = [{"role": "system", "content": SYS_PROMPT}]
+        messages.extend(self.conversation_history)
+        messages.append({"role": "user", "content": query})
         # Fetch MCP tools and convert to Ollama "function" tool schema
         # -> fetching from the cached tools for reduced latency
         tools = self.ollama_tools or []
-
-
         final_text_parts: list[str] = []
 
         # Safety cap to avoid infinite tool loops
@@ -149,6 +160,10 @@ class MCPClient:
                         "content": str(tool_result_content),
                     }
                 )
+        #Save chat line to conversation history
+        self.conversation_history.append({"role": "user", "content": query})
+        if final_text_parts:
+            self.conversation_history.append({"role": "assistant", "content": "\n".join(final_text_parts)})
 
         return "\n".join(final_text_parts)
 
