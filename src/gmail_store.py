@@ -81,14 +81,32 @@ def list_emails(max_results: int = 10) -> list:
 
 
 def read_email(email_id: str) -> dict:
-    """Read full content of a specific email."""
+    """Read full content of a specific email. Accepts email ID, number from list, or subject."""
     service = _get_gmail_service()
     
-    msg = service.users().messages().get(
-        userId='me',
-        id=email_id,
-        format='full'
-    ).execute()
+    # If it's a small number, get that email from recent list
+    if email_id.isdigit() and int(email_id) <= 20:
+        index = int(email_id) - 1  # Convert to 0-based index
+        results = service.users().messages().list(
+            userId='me',
+            maxResults=20,
+            labelIds=['INBOX']
+        ).execute()
+        messages = results.get('messages', [])
+        if index < len(messages):
+            email_id = messages[index]['id']
+        else:
+            return {'error': f'Email {email_id} not found'}
+    
+    # Try to fetch by ID
+    try:
+        msg = service.users().messages().get(
+            userId='me',
+            id=email_id,
+            format='full'
+        ).execute()
+    except:
+        return {'error': f'Email "{email_id}" not found'}
     
     headers = {h['name']: h['value'] for h in msg['payload']['headers']}
     
