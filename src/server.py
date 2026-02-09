@@ -1,6 +1,7 @@
 from mcp.server.fastmcp import FastMCP
 import task_store
 import gmail_store
+import calendar_store
 
 mcp = FastMCP("stub-server")
 
@@ -124,6 +125,45 @@ def send_email(to: str, subject: str, body: str) -> dict:
         body: Email body text
     """
     return gmail_store.send_email(to, subject, body)
+
+
+    # ============ CALENDAR TOOLS ============
+
+@mcp.tool()
+def list_calendar_events(days: int = 7) -> list:
+    """List upcoming calendar events. Use this when the user asks about their schedule.
+    When displaying times to the user, always convert to 12-hour format (e.g. 8:00 PM, not 20:00).
+    
+    Args:
+        days: Number of days to look ahead (default 7)
+    """
+    return calendar_store.list_events(days)
+
+
+@mcp.tool()
+def create_calendar_event(title: str, start: str, end: str, description: str = None, location: str = None) -> dict:
+    """Create a new calendar event. Use this when the user wants to schedule something.
+    IMPORTANT: Confirm details with user before creating.
+    
+    Args:
+        title: Event title
+        start: Start time as ISO string (e.g. "2025-01-20T10:00:00")
+        end: End time as ISO string (e.g. "2025-01-20T11:00:00")
+        description: Optional description
+        location: Optional location
+    """
+    return calendar_store.create_event(title, start, end, description, location)
+
+
+@mcp.tool()
+def delete_calendar_event(event_id: str) -> dict:
+    """Delete a calendar event. Use this when the user wants to remove an event.
+    You can pass either the event ID or the event title/name - both work.
+    
+    Args:
+        event_id: The ID or title of the event to delete (e.g. "project showcase")
+    """
+    return calendar_store.delete_event(event_id)
 
 
 if __name__ == "__main__":
